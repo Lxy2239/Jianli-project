@@ -1,0 +1,18 @@
+{
+  "planId": "LINE-A-STAGE6-REC",
+  "version": "1.0.0",
+  "operator": "op-01",
+  "devices": [
+    { "name": "dmm", "driver": "recording",
+      "params": {
+        "file": "traces/run01.ptlog",
+        "innerDriver": "sim",
+        "innerParams": { "baseDelayMs": 20, "jitterPercent": 1.0, "seed": 42,
+                         "values": { "MEAS:VOLT? DC": 5.02 } } } }
+  ],
+  "items": [
+    { "id": "voltage_5v", "plugin": "voltage", "timeoutMs": 3000,
+      "params": { "channel": "dmm", "command": "MEAS:VOLT? DC",
+                  "tolLow": 4.75, "tolHigh": 5.25, "samples": 3 } }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "planId": "LINE-A-STAGE6-REPLAY",
+  "version": "1.0.0",
+  "operator": "op-01",
+  "devices": [
+    { "name": "dmm", "driver": "replay",
+      "params": { "file": "traces/run01.ptlog", "strict": false } }
+  ],
+  "items": [
+    { "id": "voltage_5v", "plugin": "voltage", "timeoutMs": 3000,
+      "params": { "channel": "dmm", "command": "MEAS:VOLT? DC",
+                  "tolLow": 4.75, "tolHigh": 5.25, "samples": 3 } }
+  ]
+}

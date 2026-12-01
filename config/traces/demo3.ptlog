@@ -1,0 +1,12 @@
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"req","ok":true,"t":1}
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"resp","ok":true,"t":39,"val":5.02}
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"req","ok":true,"t":39}
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"resp","ok":true,"t":70,"val":5.02}
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"req","ok":true,"t":70}
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"resp","ok":true,"t":101,"val":5.02}
+{"cmd":"MEAS:CURR?","dev":"dmm","dir":"req","ok":true,"t":117}
+{"cmd":"MEAS:CURR?","dev":"dmm","dir":"resp","ok":true,"t":147,"val":0.42}
+{"cmd":"PING","dev":"dut","dir":"req","ok":true,"t":162}
+{"cmd":"PING","dev":"dut","dir":"resp","ok":true,"t":177}
+{"cmd":"PING?","dev":"dut","dir":"req","ok":true,"t":177}
+{"cmd":"PING?","dev":"dut","dir":"resp","ok":true,"t":192,"val":"PONG"}

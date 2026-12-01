@@ -1,0 +1,6 @@
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"req","ok":true,"t":0}
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"resp","ok":true,"t":29,"val":5.026854322851149}
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"req","ok":true,"t":29}
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"resp","ok":true,"t":59,"val":5.032309222831276}
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"req","ok":true,"t":60}
+{"cmd":"MEAS:VOLT? DC","dev":"dmm","dir":"resp","ok":true,"t":90,"val":5.03410865077264}

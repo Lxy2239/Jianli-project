@@ -1,0 +1,17 @@
+{
+  "planId": "LINE-A-STAGE4",
+  "version": "1.0.0",
+  "operator": "op-01",
+  "devices": [
+    { "name": "dmm", "driver": "sim",
+        "params": { "baseDelayMs": 20, "faultRate": 1.0, "seed": 7,
+            "values": { "MEAS:VOLT? DC": 5.02 } }},
+    { "name": "dut", "driver": "sim",
+      "params": { "baseDelayMs": 10, "values": { "PING?": "PONG" } } }
+  ],
+  "items": [
+    { "id": "voltage_5v", "plugin": "voltage", "timeoutMs": 3000,
+      "params": { "channel": "dmm", "command": "MEAS:VOLT? DC",
+                  "tolLow": 4.75, "tolHigh": 5.25, "samples": 3 } }
+  ]
+}

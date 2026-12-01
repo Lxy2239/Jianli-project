@@ -1,0 +1,22 @@
+{
+  "planId": "LINE-A-REPLAY3",
+  "version": "1.0.0",
+  "operator": "op-01",
+  "devices": [
+    { "name": "dmm", "driver": "replay",
+      "params": { "file": "traces/demo3.ptlog", "strict": false } },
+    { "name": "dut", "driver": "replay",
+      "params": { "file": "traces/demo3.ptlog", "strict": false } }
+  ],
+  "items": [
+    { "id": "voltage_5v", "plugin": "voltage", "timeoutMs": 3000,
+      "params": { "channel": "dmm", "command": "MEAS:VOLT? DC",
+                  "tolLow": 4.75, "tolHigh": 5.25, "samples": 3 } },
+    { "id": "current_idle", "plugin": "current", "timeoutMs": 3000,
+      "params": { "channel": "dmm", "command": "MEAS:CURR?",
+                  "maxCurrent": 0.8 } },
+    { "id": "comm_loopback", "plugin": "comm", "timeoutMs": 2000,
+      "params": { "channel": "dut", "writeCommand": "PING",
+                  "queryCommand": "PING?", "expect": "PONG" } }
+  ]
+}

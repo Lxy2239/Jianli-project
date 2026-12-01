@@ -1,0 +1,32 @@
+# Qt 项目常用的 clang-format 配置（基于 WebKit 风格微调）
+BasedOnStyle: WebKit
+Language: Cpp
+Standard: c++17
+
+ColumnLimit: 100
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+AccessModifierOffset: -4
+AlignAfterOpenBracket: Align
+BreakBeforeBraces: Allman
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: All
+PointerAlignment: Left
+ReferenceAlignment: Left
+SpaceAfterCStyleCast: false
+SpaceBeforeParens: ControlStatements
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+
+IncludeCategories:
+  - Regex: '^<Q[A-Z]'
+    Priority: 2
+  - Regex: '^"core/'
+    Priority: 3
+  - Regex: '^"'
+    Priority: 4
+  - Regex: '.*'
+    Priority: 1

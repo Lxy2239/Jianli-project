@@ -1,0 +1,101 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  QT_VERSION: '6.7.2'
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      # 一个平台挂了，另外两个继续跑完，才知道是单平台问题还是三平台全挂
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows-x64, os: windows-latest, host: windows, arch: win64_msvc2019_64 }
+          - { name: Linux-x64,   os: ubuntu-22.04,   host: linux,   arch: linux_gcc_64 }
+          - { name: macOS,       os: macos-14,       host: mac,     arch: clang_64 }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # ---------- 1. 装 Qt（约 1GB，cache: true 不然每次多花 3~5 分钟） ----------
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: ${{ matrix.host }}
+          target: desktop
+          arch: ${{ matrix.arch }}
+          cache: true
+
+      # ---------- 2. 系统依赖 ----------
+      # Qt 的 xcb 平台插件是运行时 dlopen 的，少一个就 "Could not load the Qt platform plugin xcb"
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build \
+            libgl1-mesa-dev libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
+            libxcb-xinerama0 libxcb-xkb1 libxkbcommon0
+
+      - name: Windows dependencies
+        if: runner.os == 'Windows'
+        run: choco install ninja -y --no-progress
+
+      # ---------- 3. 编译缓存（只给非 Windows：MSVC 有自己的一套，混用反而慢） ----------
+      - name: ccache
+        if: runner.os != 'Windows'
+        uses: hendrikmuhs/ccache-action@v1
+        with:
+          key: ${{ matrix.name }}
+
+      # ---------- 4. 配置 ----------
+      # launcher 只在非 Windows 传：Windows 那格没装 ccache，无条件传会 "ccache: command not found"
+      - name: Configure
+        shell: bash
+        run: |
+          EXTRA=""
+          if [ "${{ runner.os }}" != "Windows" ]; then
+            EXTRA="-DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
+          fi
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            $EXTRA
+
+      # ---------- 5. 编译 ----------
+      # 走默认目标（all）：prot_core / prot_app / plugin_voltage|current|comm / test_* 一起编。
+      # 别只编 prot_app —— test_plugins 需要 build/bin/plugins 里的插件，
+      # 而 PROTEST_PLUGIN_DIR 是编译期写进测试可执行文件的，插件没编出来它就跑空。
+      - name: Build
+        run: cmake --build build --parallel
+
+      # ---------- 6. 测试 ----------
+      # --output-on-failure 不能省，否则只看到"测试失败"，没有 QtTest 的断言输出
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      # 产物冒烟：无界面跑一遍，验证"程序整体能加载插件、读配置、连库"，退出码非 0 即失败。
+      # Windows 独有的 offscreen 路径依赖，所以只在 Windows 跑。
+      # 必须带 --plan：仓库里的 config/testplan.json 是第 9 阶段的故障注入版（1 项必然 ERROR），
+      # 裸跑 --self-test 会恒返回 1；这里用"全过"的那份计划。
+      - name: Self test (smoke)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: ./build/bin/prot_app.exe --self-test -platform offscreen --plan config/testplan_all.json
+
+      # ---------- 7. 上传构建产物 ----------
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ProTest-${{ matrix.name }}
+          path: build/bin
+          if-no-files-found: error

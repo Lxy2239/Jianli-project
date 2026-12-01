@@ -1,0 +1,27 @@
+# 构建与打包产物
+build/
+build-*/
+dist/
+release/
+ProTest-win64.zip
+
+# IDE / 编辑器
+.qtcreator/
+.vs/
+.vscode/
+.idea/
+*.user
+*.autosave
+CMakeUserPresets.json
+
+# 运行时产物
+*.db
+*.db-shm
+*.db-wal
+logs/
+data/
+test-tmp/
+
+# 本地临时
+*.log
+!config/traces/*.ptlog
