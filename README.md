@@ -99,7 +99,7 @@ $lines = $files | ForEach-Object { Get-Content -LiteralPath $_.FullName } | Wher
 
 简历写「44 个源文件、约 4.9k 行」；别写 5k+（那是把空行和括号都算成代码）。
 
-## 八、已知边界（被问到时主动交代）
+## 八、已知边界
 
 1. **上报是 at-least-once**：`POST` 成功但 `DELETE` 前进程崩，重启会重发一次；要 exactly-once 得在 MES 侧用 `unitId + planId` 做幂等键。
 2. **超时是协作式取消**：插件不查 `ITestContext::isCancelled()` 就打断不了；硬保证需要把插件放进独立进程（`QProcess`）。
